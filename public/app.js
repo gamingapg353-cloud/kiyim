@@ -9,6 +9,7 @@ const state = {
   orders: [],
   cart: JSON.parse(localStorage.getItem("kb_cart") || "[]"), // [{productId, qty}]
   filter: "all",
+  sort: "new",
   current: null, // ochiq mahsulot
 };
 
@@ -109,7 +110,14 @@ async function startApp() {
   $("#app").hidden = false;
   document.body.classList.toggle("is-owner", isOwner());
   document.body.classList.toggle("is-user", !isOwner());
-  $("#whoami").textContent = isOwner() ? "Chiqish" : state.user.name.split(" ")[0] + " · Chiqish";
+  const first = isOwner() ? "Samir" : state.user.name.split(" ")[0];
+  $("#whoami").textContent = first;
+  $("#avatar").textContent = first[0].toUpperCase();
+  $("#heroTitle").textContent = isOwner() ? `Salom, ${first}! Do'koningiz onlayn ishlayapti` : "Har kuni uchun chiroyli kiyimlar";
+  $("#heroSub").textContent = isOwner()
+    ? "Yangi mahsulot qo'ying va kelgan zakazlarni shu yerdan kuzating."
+    : "Yoqqanini tanlang, zakaz bering — qolganini biz qilamiz.";
+  $("#heroBtn").firstChild.textContent = isOwner() ? "Mahsulot qo'yish " : "Xaridni boshlash ";
   updateCartBadge();
   route();
   loadProducts();
@@ -125,8 +133,13 @@ function route() {
     $("#ordersTitle").textContent = isOwner() ? "Zakazlar" : "Mening zakazlarim";
     loadOrders(true);
   }
+  $$("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === (onOrders ? "orders" : "shop")));
   window.scrollTo(0, 0);
 }
+$("#heroBtn").addEventListener("click", () => {
+  if (isOwner()) openAddProduct();
+  else $("#catalog").scrollIntoView({ behavior: "smooth" });
+});
 window.addEventListener("hashchange", () => state.user && route());
 
 // ---------- Mahsulotlar ----------
@@ -149,19 +162,25 @@ async function loadProducts() {
 function renderProducts() {
   const q = $("#search").value.trim().toLowerCase();
   const list = state.products.filter((p) => !q || (p.name + " " + p.desc).toLowerCase().includes(q));
+  if (state.sort === "cheap") list.sort((a, b) => a.price - b.price);
+  else if (state.sort === "expensive") list.sort((a, b) => b.price - a.price);
   $("#productCount").textContent = list.length ? list.length + " ta mahsulot" : "";
+  const week = Date.now() - 7 * 864e5;
   $("#productGrid").innerHTML = list
     .map(
       (p) => `
       <article class="card" data-id="${p.id}">
-        <div class="card-img"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" /></div>
+        <div class="card-img">
+          <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" />
+          ${p.createdAt > week ? `<span class="tag-new">Yangi</span>` : ""}
+        </div>
         <div class="card-body">
           <div class="price">${money(p.price)}</div>
           <div class="card-name">${esc(p.name)}</div>
           ${
             isOwner()
-              ? `<button class="card-btn" data-act="open">Ko'rish</button>`
-              : `<button class="card-btn" data-act="add"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11.5l2-8H6.2"/></svg>Savatga</button>`
+              ? `<button class="card-btn ghost" data-act="open">Batafsil</button>`
+              : `<button class="card-btn" data-act="add"><svg><use href="#i-cart"/></svg>Savatga</button>`
           }
         </div>
       </article>`
@@ -169,12 +188,21 @@ function renderProducts() {
     .join("");
   const empty = $("#productEmpty");
   empty.hidden = list.length > 0;
-  empty.innerHTML = q
-    ? `<b>Hech narsa topilmadi</b>Boshqa so'z bilan qidirib ko'ring`
-    : isOwner()
-    ? `<b>Hali mahsulot yo'q</b>Yuqoridagi «Mahsulot qo'yish» tugmasini bosing`
-    : `<b>Hali mahsulot yo'q</b>Tez orada yangi kiyimlar qo'yiladi`;
+  empty.innerHTML =
+    `<span class="empty-ico"><svg><use href="#i-${q ? "search" : "shirt"}"/></svg></span>` +
+    (q
+      ? `<b>Hech narsa topilmadi</b>Boshqa so'z bilan qidirib ko'ring`
+      : isOwner()
+      ? `<b>Hali mahsulot yo'q</b>«Mahsulot qo'yish» tugmasini bosing`
+      : `<b>Hali mahsulot yo'q</b>Tez orada yangi kiyimlar qo'yiladi`);
 }
+$("#sortChips").addEventListener("click", (e) => {
+  const c = e.target.closest(".chip");
+  if (!c) return;
+  state.sort = c.dataset.sort;
+  $$(".chip", $("#sortChips")).forEach((x) => x.classList.toggle("active", x === c));
+  renderProducts();
+});
 $("#search").addEventListener("input", () => {
   if (location.hash === "#/zakazlar") location.hash = "#/";
   renderProducts();
@@ -226,14 +254,15 @@ $("#pmDelete").addEventListener("click", async () => {
 
 // ---------- Mahsulot qo'yish ----------
 let pickedImage = "";
-$("#addProductBtn").addEventListener("click", () => {
+function openAddProduct() {
   $("#addForm").reset();
   pickedImage = "";
   $("#dropPreview").hidden = true;
   $("#dropText").hidden = false;
   $(".form-error", $("#addForm")).hidden = true;
   openModal("#addModal");
-});
+}
+$$(".js-add-product").forEach((b) => b.addEventListener("click", openAddProduct));
 
 // Rasmni kichraytirib JPEG qilish (tez yuklanishi uchun)
 function shrinkImage(file, max = 1200) {
@@ -320,8 +349,10 @@ function saveCart() {
 }
 function updateCartBadge() {
   const n = state.cart.reduce((s, c) => s + c.qty, 0);
-  $("#cartBadge").textContent = n;
-  $("#cartBadge").hidden = !n;
+  $$(".js-cart-badge").forEach((b) => {
+    b.textContent = n;
+    b.hidden = !n;
+  });
 }
 function addToCart(productId, qty) {
   const line = state.cart.find((c) => c.productId === productId);
@@ -346,7 +377,7 @@ function renderCart() {
           <div class="line-sub">${money(c.p.price)}</div>
           <div class="qty sm"><button data-q="-1">−</button><span>${c.qty}</span><button data-q="1">+</button></div>
         </div>
-        <button class="line-del" title="Olib tashlash"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+        <button class="line-del" title="Olib tashlash"><svg><use href="#i-trash"/></svg></button>
       </div>`
         )
         .join("")
@@ -354,11 +385,12 @@ function renderCart() {
   $("#cartTotal").textContent = money(total);
   $("#cartFoot").hidden = !lines.length;
 }
-$("#cartBtn").addEventListener("click", () => {
+$$(".js-cart").forEach((b) => b.addEventListener("click", openCart));
+function openCart() {
   renderCart();
   $("#cartError").hidden = true;
   openModal("#cartDrawer");
-});
+}
 $("#cartList").addEventListener("click", (e) => {
   const row = e.target.closest(".line");
   if (!row) return;
@@ -409,8 +441,14 @@ async function loadOrders(render) {
 }
 function updateOrdersBadge() {
   const n = state.orders.filter((o) => o.status !== "bajarildi").length;
-  $("#ordersBadge").textContent = n;
-  $("#ordersBadge").hidden = !n;
+  $$(".js-orders-badge").forEach((b) => {
+    b.textContent = n;
+    b.hidden = !n;
+  });
+  const done = state.orders.filter((o) => o.status === "bajarildi");
+  $("#stWait").textContent = n;
+  $("#stDone").textContent = done.length;
+  $("#stSum").textContent = money(done.reduce((s, o) => s + o.total, 0));
 }
 const statusLabel = (s) => (s === "bajarildi" ? "Bajarildi" : "Bajarilmadi");
 
@@ -424,8 +462,10 @@ function renderOrders() {
       return `
       <article class="ocard ${o.status !== "bajarildi" && isOwner() ? "new" : ""}" data-id="${o.id}">
         <div class="ocard-top">
-          <div>
+          ${isOwner() ? `<span class="avatar">${esc(o.name.trim()[0] || "?").toUpperCase()}</span>` : ""}
+          <div class="ocard-who">
             <div class="ocard-name">${isOwner() ? esc(o.name) : "Zakaz #" + o.id.slice(-5).toUpperCase()}</div>
+            ${isOwner() ? `<div class="ocard-phone">${fmtPhone(o.phone)}</div>` : ""}
             <div class="ocard-date">${fmtDate(o.createdAt)}</div>
           </div>
           <span class="status ${o.status}">${statusLabel(o.status)}</span>
@@ -437,15 +477,17 @@ function renderOrders() {
     .join("");
   const empty = $("#ordersEmpty");
   empty.hidden = list.length > 0;
-  empty.innerHTML = isOwner()
-    ? `<b>Zakaz yo'q</b>Yangi zakaz kelsa shu yerda chiqadi`
-    : `<b>Siz hali zakaz bermagansiz</b><a href="#/" style="color:var(--accent);font-weight:700">Xarid qilishni boshlash →</a>`;
+  empty.innerHTML =
+    `<span class="empty-ico"><svg><use href="#i-box"/></svg></span>` +
+    (isOwner()
+      ? `<b>Zakaz yo'q</b>Yangi zakaz kelsa shu yerda chiqadi`
+      : `<b>Siz hali zakaz bermagansiz</b><a href="#/" class="link">Xarid qilishni boshlash →</a>`);
 }
 $("#orderFilters").addEventListener("click", (e) => {
   const c = e.target.closest(".chip");
   if (!c) return;
   state.filter = c.dataset.f;
-  $$(".chip").forEach((x) => x.classList.toggle("active", x === c));
+  $$(".chip", $("#orderFilters")).forEach((x) => x.classList.toggle("active", x === c));
   renderOrders();
 });
 $("#ordersGrid").addEventListener("click", (e) => {
@@ -462,7 +504,7 @@ function openOrder(o) {
       ${
         isOwner()
           ? `<div class="od-phone">
-              <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/></svg>
+              <svg><use href="#i-phone"/></svg>
               <a href="tel:+${esc(o.phone)}">${fmtPhone(o.phone)}</a>
               <a class="call" href="tel:+${esc(o.phone)}">Qo'ng'iroq</a>
             </div>`
@@ -488,8 +530,8 @@ function openOrder(o) {
       ${
         isOwner()
           ? `<div class="od-actions">
-              <button class="done ${o.status === "bajarildi" ? "on" : ""}" data-s="bajarildi">✓ Bajarildi</button>
-              <button class="notdone ${o.status !== "bajarildi" ? "on" : ""}" data-s="bajarilmadi">✕ Bajarilmadi</button>
+              <button class="done ${o.status === "bajarildi" ? "on" : ""}" data-s="bajarildi"><svg><use href="#i-check"/></svg>Bajarildi</button>
+              <button class="notdone ${o.status !== "bajarildi" ? "on" : ""}" data-s="bajarilmadi"><svg><use href="#i-x"/></svg>Bajarilmadi</button>
             </div>
             <button class="od-del">Zakazni butunlay o'chirish</button>`
           : ""
@@ -541,7 +583,7 @@ function closeAll() {
 $("#overlay").addEventListener("click", closeAll);
 $$("[data-close]").forEach((b) => b.addEventListener("click", closeAll));
 document.addEventListener("keydown", (e) => e.key === "Escape" && closeAll());
-$("#logoutBtn").addEventListener("click", () => confirm("Hisobdan chiqasizmi?") && logout());
+$$(".js-logout").forEach((b) => b.addEventListener("click", () => confirm("Hisobdan chiqasizmi?") && logout()));
 
 // Egasi uchun: har 30 soniyada yangi zakazlarni tekshirish
 setInterval(() => {
