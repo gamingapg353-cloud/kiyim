@@ -90,9 +90,10 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
   border: 1px solid rgba(255, 255, 255, .18);
 }
 .auth-deco i svg { color: rgba(255, 255, 255, .75); stroke-width: 1.4; }
-.auth-deco i:nth-child(1) { width: 210px; height: 210px; right: -40px; top: 90px; transform: rotate(12deg); }
+.auth-deco i:nth-child(1) { width: 210px; height: 210px; right: -50px; top: -40px; transform: rotate(12deg); }
+@media (max-width: 1200px) { .auth-deco i:nth-child(2) { display: none; } }
 .auth-deco i:nth-child(1) svg { width: 110px; height: 110px; }
-.auth-deco i:nth-child(2) { width: 140px; height: 140px; right: 170px; top: 260px; transform: rotate(-10deg); }
+.auth-deco i:nth-child(2) { width: 140px; height: 140px; right: 60px; bottom: 170px; transform: rotate(-10deg); }
 .auth-deco i:nth-child(2) svg { width: 64px; height: 64px; }
 .auth-deco i:nth-child(3) { width: 120px; height: 120px; right: -24px; bottom: 36px; transform: rotate(-18deg); }
 .auth-deco i:nth-child(3) svg { width: 56px; height: 56px; }
@@ -345,6 +346,14 @@ body.is-owner .user-only, body.is-user .owner-only { display: none !important; }
 .od-actions .notdone.on { background: var(--warn); border-color: var(--warn); color: #fff; }
 .od-del { margin-top: 12px; width: 100%; border: 0; background: none; color: var(--muted); font-size: 13px; padding: 6px; }
 .od-del:hover { color: var(--danger); }
+
+/* ---------- Parkent izohi ---------- */
+.area-note {
+  display: flex; align-items: flex-start; gap: 10px; margin: 22px 0 0; padding: 13px 15px; border-radius: 14px;
+  background: var(--warn-soft); color: #7a4300; font-size: 14px; line-height: 1.45;
+}
+.area-note svg { width: 20px; height: 20px; color: var(--warn); margin-top: 1px; }
+.footer .area-note { margin: 22px 0 0; }
 
 /* ---------- Pastki qism ---------- */
 .footer { margin-top: 56px; background: #fff; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }

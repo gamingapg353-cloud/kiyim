@@ -4,9 +4,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>KiyimBor — kiyim-kechak do'koni</title>
+  <title>Bolalar kiyimlari Parkentda — KiyimBor kiyim do'koni</title>
   <meta name="description"
-    content="KiyimBor — erkaklar, ayollar va bolalar kiyimlari. Onlayn zakaz bering, biz sizga qo'ng'iroq qilamiz." />
+    content="KiyimBor — Parkentdagi kiyim do'koni: bolalar kiyimlari, o'g'il va qiz bolalar uchun kiyimlar, ayollar va erkaklar kiyimi. Onlayn zakaz bering — do'kon sizga qo'ng'iroq qiladi. Faqat Parkent tumanida sotiladi." />
+  <meta name="keywords"
+    content="bolalar kiyimi, bolalar kiyimlari, bolalar kiyimi Parkent, kiyim do'koni Parkent, Parkent kiyim, qiz bolalar kiyimi, o'g'il bolalar kiyimi, kiyim-kechak, KiyimBor" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://kiyimbor.netlify.app/" />
+  <!-- Google Search Console tasdiqlash kodi shu yerga qo'yiladi, masalan:
+  <meta name="google-site-verification" content="SIZNING_KODINGIZ" /> -->
+
+  <!-- Ijtimoiy tarmoqlarda (Telegram va b.) havola chiroyli chiqishi uchun -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="KiyimBor" />
+  <meta property="og:locale" content="uz_UZ" />
+  <meta property="og:url" content="https://kiyimbor.netlify.app/" />
+  <meta property="og:title" content="Bolalar kiyimlari Parkentda — KiyimBor" />
+  <meta property="og:description"
+    content="Bolalar, ayollar va erkaklar kiyimlari. Onlayn zakaz bering — do'kon sizga qo'ng'iroq qiladi. Faqat Parkent tumanida sotiladi." />
+
+  <!-- Google uchun do'kon haqida ma'lumot -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ClothingStore",
+    "name": "KiyimBor",
+    "url": "https://kiyimbor.netlify.app/",
+    "description": "Parkentdagi kiyim do'koni: bolalar kiyimlari, ayollar va erkaklar kiyimi. Onlayn zakaz qabul qilinadi.",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Parkent",
+      "addressRegion": "Toshkent viloyati",
+      "addressCountry": "UZ"
+    },
+    "areaServed": { "@type": "AdministrativeArea", "name": "Parkent tumani" },
+    "currenciesAccepted": "UZS",
+    "keywords": "bolalar kiyimi, bolalar kiyimlari, Parkent, kiyim do'koni"
+  }
+  </script>
   <meta name="theme-color" content="#ff4f2e" />
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23ff4f2e'/><path d='M22 14l-12 8 5 9 5-3v22h24V28l5 3 5-9-12-8c-1 4-5 7-10 7s-9-3-10-7z' fill='white'/></svg>" />
@@ -36,6 +71,7 @@
     <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 3L3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.7-2 3-4 3S8.5 4.7 8 3z" /></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></symbol>
     <symbol id="i-money" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
   </svg>
 
@@ -44,8 +80,8 @@
     <div class="auth-side">
       <div class="logo logo-big"><span class="logo-mark"><svg><use href="#i-shirt" /></svg></span>KiyimBor</div>
       <div class="auth-text">
-        <h1>Sevimli kiyimlaringiz — bir bosishda</h1>
-        <p>Mahsulotni tanlang, savatga soling va zakaz bering. Do'kon sizga o'zi qo'ng'iroq qiladi.</p>
+        <h1>Bolalar kiyimlari va butun oila uchun kiyimlar</h1>
+        <p>Parkentdagi KiyimBor do'koni: o'g'il va qiz bolalar kiyimlari, ayollar va erkaklar kiyimi. Tanlang, zakaz bering — do'kon sizga o'zi qo'ng'iroq qiladi.</p>
       </div>
       <ul class="auth-steps">
         <li><span>1</span>Ro'yxatdan o'ting</li>
@@ -91,6 +127,8 @@
           <p class="form-error" hidden></p>
           <button class="btn btn-primary btn-block" type="submit">Ro'yxatdan o'tish</button>
         </form>
+
+        <p class="area-note"><svg><use href="#i-pin" /></svg><span><b>Izoh:</b> kiyimlar faqat Parkent tumanida sotiladi.</span></p>
       </div>
     </div>
   </section>
@@ -137,7 +175,7 @@
         <div class="hero">
           <div class="hero-text">
             <span class="hero-tag">Yangi kolleksiya</span>
-            <h2 id="heroTitle">Har kuni uchun chiroyli kiyimlar</h2>
+            <h2 id="heroTitle">Bolalar va butun oila uchun kiyimlar</h2>
             <p id="heroSub">Yoqqanini tanlang, zakaz bering — qolganini biz qilamiz.</p>
             <button class="btn btn-light" id="heroBtn">Xaridni boshlash <svg><use href="#i-arrow" /></svg></button>
           </div>
@@ -201,9 +239,12 @@
     </main>
 
     <footer class="footer">
+      <div class="container">
+        <p class="area-note"><svg><use href="#i-pin" /></svg><span><b>Izoh:</b> kiyimlar faqat Parkent tumanida sotiladi. Zakaz bergan bo'lsangiz, do'kon siz bilan telefon orqali bog'lanadi.</span></p>
+      </div>
       <div class="container footer-row">
         <a href="#/" class="logo logo-sm"><span class="logo-mark"><svg><use href="#i-shirt" /></svg></span>KiyimBor</a>
-        <span>Kiyim-kechak do'koni · Onlayn zakaz</span>
+        <span>Bolalar kiyimlari · Parkent</span>
         <span>© <span id="year"></span></span>
       </div>
     </footer>

@@ -113,7 +113,7 @@ async function startApp() {
   const first = isOwner() ? "Samir" : state.user.name.split(" ")[0];
   $("#whoami").textContent = first;
   $("#avatar").textContent = first[0].toUpperCase();
-  $("#heroTitle").textContent = isOwner() ? `Salom, ${first}! Do'koningiz onlayn ishlayapti` : "Har kuni uchun chiroyli kiyimlar";
+  $("#heroTitle").textContent = isOwner() ? `Salom, ${first}! Do'koningiz onlayn ishlayapti` : "Bolalar va butun oila uchun kiyimlar";
   $("#heroSub").textContent = isOwner()
     ? "Yangi mahsulot qo'ying va kelgan zakazlarni shu yerdan kuzating."
     : "Yoqqanini tanlang, zakaz bering — qolganini biz qilamiz.";
