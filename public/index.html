@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KiyimBor — kiyim-kechak do'koni</title>
+  <meta name="description"
+    content="KiyimBor — erkaklar, ayollar va bolalar kiyimlari. Onlayn zakaz bering, biz sizga qo'ng'iroq qilamiz." />
+  <meta name="theme-color" content="#ff4f2e" />
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23ff4f2e'/><path d='M22 14l-12 8 5 9 5-3v22h24V28l5 3 5-9-12-8c-1 4-5 7-10 7s-9-3-10-7z' fill='white'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+  <!-- ============ KIRISH EKRANI ============ -->
+  <section id="auth" class="auth" hidden>
+    <div class="auth-side">
+      <div class="logo logo-big"><span class="logo-mark">K</span>KiyimBor</div>
+      <h1>Sevimli kiyimlaringiz<br />bir bosishda</h1>
+      <p>Mahsulotni tanlang, savatga soling va zakaz bering — do'kon sizga qo'ng'iroq qiladi.</p>
+    </div>
+    <div class="auth-card">
+      <div class="tabs">
+        <button class="tab active" data-tab="login">Kirish</button>
+        <button class="tab" data-tab="register">Ro'yxatdan o'tish</button>
+      </div>
+
+      <form id="loginForm" class="form">
+        <label>Login yoki telefon raqam
+          <input name="login" autocomplete="username" placeholder="+998 90 123 45 67" required />
+        </label>
+        <label>Parol
+          <input name="password" type="password" autocomplete="current-password" placeholder="••••" required />
+        </label>
+        <p class="form-error" hidden></p>
+        <button class="btn btn-primary btn-block" type="submit">Kirish</button>
+      </form>
+
+      <form id="registerForm" class="form" hidden>
+        <label>Ismingiz
+          <input name="name" autocomplete="name" placeholder="Ism Familiya" required />
+        </label>
+        <label>Telefon raqam
+          <input name="phone" type="tel" autocomplete="tel" placeholder="+998 90 123 45 67" required />
+        </label>
+        <label>Parol o'ylab toping
+          <input name="password" type="password" autocomplete="new-password" placeholder="kamida 4 ta belgi" required />
+        </label>
+        <p class="form-error" hidden></p>
+        <button class="btn btn-primary btn-block" type="submit">Ro'yxatdan o'tish</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ ASOSIY SAYT ============ -->
+  <div id="app" hidden>
+    <header class="header">
+      <div class="container header-row">
+        <a href="#/" class="logo"><span class="logo-mark">K</span>KiyimBor</a>
+        <div class="search">
+          <svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-4-4" />
+          </svg>
+          <input id="search" type="search" placeholder="Mahsulot qidirish..." />
+        </div>
+        <nav class="actions">
+          <!-- Egasi uchun -->
+          <a href="#/zakazlar" class="hbtn owner-only" id="ordersBtn">
+            <svg viewBox="0 0 24 24">
+              <path d="M6 3h12l1 18H5z" />
+              <path d="M9 7a3 3 0 006 0" />
+            </svg>
+            <span>Zakazlar</span><b class="badge" id="ordersBadge" hidden>0</b>
+          </a>
+          <button class="hbtn hbtn-accent owner-only" id="addProductBtn">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Mahsulot qo'yish</span>
+          </button>
+          <!-- Xaridor uchun -->
+          <a href="#/zakazlar" class="hbtn user-only">
+            <svg viewBox="0 0 24 24">
+              <path d="M6 3h12l1 18H5z" />
+              <path d="M9 7a3 3 0 006 0" />
+            </svg>
+            <span>Zakazlarim</span>
+          </a>
+          <button class="hbtn user-only" id="cartBtn">
+            <svg viewBox="0 0 24 24">
+              <circle cx="9" cy="20" r="1.5" />
+              <circle cx="18" cy="20" r="1.5" />
+              <path d="M2 3h3l2.5 12h11.5l2-8H6.2" />
+            </svg>
+            <span>Savat</span><b class="badge" id="cartBadge" hidden>0</b>
+          </button>
+          <button class="hbtn" id="logoutBtn" title="Chiqish">
+            <svg viewBox="0 0 24 24">
+              <path d="M15 4h4v16h-4" />
+              <path d="M10 8l-4 4 4 4M6 12h10" />
+            </svg>
+            <span id="whoami">Chiqish</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Do'kon -->
+      <section id="shopView">
+        <div class="hero">
+          <div>
+            <span class="hero-tag">Yangi kolleksiya</span>
+            <h2>Har kuni uchun<br />chiroyli kiyimlar</h2>
+            <p>Tanlang, zakaz bering — qolganini biz qilamiz.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 200 160">
+              <path d="M70 20l-40 26 16 30 16-9v73h76V67l16 9 16-30-40-26c-4 13-17 22-30 22S74 33 70 20z"
+                fill="rgba(255,255,255,.95)" />
+              <circle cx="100" cy="90" r="6" fill="#ff4f2e" />
+              <circle cx="100" cy="112" r="6" fill="#ff4f2e" />
+            </svg>
+          </div>
+        </div>
+        <div class="section-head">
+          <h3>Barcha mahsulotlar</h3>
+          <span class="muted" id="productCount"></span>
+        </div>
+        <div class="grid" id="productGrid"></div>
+        <div class="empty" id="productEmpty" hidden></div>
+      </section>
+
+      <!-- Zakazlar -->
+      <section id="ordersView" hidden>
+        <div class="section-head">
+          <h3 id="ordersTitle">Zakazlar</h3>
+          <div class="filters owner-only" id="orderFilters">
+            <button class="chip active" data-f="all">Hammasi</button>
+            <button class="chip" data-f="bajarilmadi">Bajarilmagan</button>
+            <button class="chip" data-f="bajarildi">Bajarilgan</button>
+          </div>
+        </div>
+        <div class="orders-grid" id="ordersGrid"></div>
+        <div class="empty" id="ordersEmpty" hidden></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">© <span id="year"></span> KiyimBor — kiyim-kechak do'koni</div>
+    </footer>
+  </div>
+
+  <!-- ============ OYNALAR ============ -->
+  <div class="overlay" id="overlay" hidden></div>
+
+  <!-- Mahsulotni ko'rish -->
+  <div class="modal" id="productModal" hidden>
+    <button class="modal-x" data-close>&times;</button>
+    <div class="pm">
+      <img id="pmImg" alt="" />
+      <div class="pm-info">
+        <h3 id="pmName"></h3>
+        <div class="price" id="pmPrice"></div>
+        <p id="pmDesc" class="pm-desc"></p>
+        <div class="user-only pm-buy">
+          <div class="qty">
+            <button type="button" data-q="-1">−</button><span id="pmQty">1</span><button type="button"
+              data-q="1">+</button>
+          </div>
+          <button class="btn btn-primary" id="pmAdd">Savatga qo'shish</button>
+        </div>
+        <button class="btn btn-danger owner-only" id="pmDelete">Mahsulotni o'chirish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mahsulot qo'yish (tayyor shablon) -->
+  <div class="modal" id="addModal" hidden>
+    <button class="modal-x" data-close>&times;</button>
+    <h3 class="modal-title">Yangi mahsulot qo'yish</h3>
+    <form id="addForm" class="form">
+      <label class="drop" id="drop">
+        <input type="file" name="image" accept="image/*" hidden />
+        <img id="dropPreview" alt="" hidden />
+        <span id="dropText">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <circle cx="9" cy="10" r="2" />
+            <path d="M21 16l-5-5-8 8" />
+          </svg>
+          <b>Rasm qo'yish</b><small>bosing yoki rasmni shu yerga tashlang</small>
+        </span>
+      </label>
+      <label>Nomi
+        <input name="name" maxlength="80" placeholder="Masalan: Erkaklar ko'ylagi, oq" required />
+      </label>
+      <label>Izoh
+        <textarea name="desc" rows="3" maxlength="1000" placeholder="O'lchamlari, rangi, mato turi..."></textarea>
+      </label>
+      <label>Narxi (so'm)
+        <input name="price" inputmode="numeric" placeholder="150 000" required />
+      </label>
+      <p class="form-error" hidden></p>
+      <button class="btn btn-primary btn-block" type="submit">Saytga qo'yish</button>
+    </form>
+  </div>
+
+  <!-- Savat -->
+  <aside class="drawer" id="cartDrawer" hidden>
+    <div class="drawer-head">
+      <h3>Savat</h3>
+      <button class="modal-x static" data-close>&times;</button>
+    </div>
+    <div class="drawer-body" id="cartList"></div>
+    <div class="drawer-foot" id="cartFoot">
+      <label class="note">Izoh (ixtiyoriy)
+        <textarea id="cartNote" rows="2" maxlength="500" placeholder="O'lcham, rang, manzil..."></textarea>
+      </label>
+      <div class="total-row"><span>Jami:</span><b id="cartTotal">0 so'm</b></div>
+      <p class="form-error" id="cartError" hidden></p>
+      <button class="btn btn-primary btn-block" id="checkoutBtn">Zakaz berish</button>
+    </div>
+  </aside>
+
+  <!-- Zakaz tafsiloti -->
+  <div class="modal" id="orderModal" hidden>
+    <button class="modal-x" data-close>&times;</button>
+    <div id="orderBody"></div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="./app.js"></script>
+</body>
+
+</html>
